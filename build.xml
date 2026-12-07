@@ -1,271 +1,87 @@
-﻿<?xml version="1.0"?>
-
-<!-- =============================================================== -->
-<!-- Ant own build file                                              -->
-<!-- =============================================================== -->
-
-<project name="SQLeoVQB" default="compile" basedir=".">
-  <description>Builds, tests, and runs the project SQLeo.</description>
-
-  <property name="build.compiler" value="modern"/>
-  <property name="build.sysclasspath" value="ignore"/>
-
+<?xml version="1.0" encoding="UTF-8"?>
+<project name="SQLeoVQB" default="test" basedir=".">
+  <description>SQLeo community fork: build with JDK 21 and Ant 1.10.</description>
   <property name="name" value="SQLeoVQB"/>
-  <property name="version" value="2019.01.rc1"/>
-
-  <property name="src" value="${basedir}/src"/>
-  <property name="lib" value="${basedir}/lib"/>
-  <property name="target" value="${basedir}/build" />
-  <property name="classes" value="${target}/classes"/>
-  <property name="javadocs" value="${target}/javadocs"/>
-  <property name="dist" value="${basedir}/dist"/>
-  <property name="packages" value="*"/>
-
-  <!-- ============================================================= -->
-  <!-- Classpath with libraries needed to compile this application   -->
-  <!-- ============================================================= -->
-  <path id="compile.classpath">
-    <fileset dir="${lib}">
-      <include name="**/*.jar"/>
-      <include name="**/*.zip"/>
-    </fileset>
+  <property name="version" value="2026.12.alpha1"/>
+  <property name="src" location="src"/>
+  <property name="lib" location="lib"/>
+  <property name="target" location="build"/>
+  <property name="classes" location="build/classes"/>
+  <property name="test.classes" location="build/test-classes"/>
+  <property name="dist" location="dist"/>
+  <property name="package" value="${name}-${version}"/>
+  <path id="compile.classpath"><fileset dir="lib" includes="*.jar"/></path>
+  <path id="test.classpath">
+    <pathelement location="${classes}"/>
+    <pathelement location="${test.classes}"/>
+    <pathelement location="test/resources"/>
+    <fileset dir="test/lib" includes="*.jar"/>
+    <path refid="compile.classpath"/>
   </path>
-
-
-     
-  <!-- ============================================================= -->
-  <!-- Prepares the project                                          -->
-  <!-- ============================================================= -->
   <target name="prepare">
-    <defaultexcludes echo="false" add="**/*.nbattrs"/>
-  
     <mkdir dir="${classes}"/>
-    <mkdir dir="${lib}"/>
     <mkdir dir="${dist}"/>
-
-    <!-- Copy all images to the classes directory -->
-    <copy todir="${classes}">
-      <fileset dir="${src}">
-        <include name="**/*.jpg"/>
-        <include name="**/*.gif"/>
-        <include name="**/*.dtd"/>
-        <include name="**/*.jav"/>
-        <include name="**/*.png"/>
-        <include name="**/*.xml"/>
-        <include name="**/*.jrxml"/>
-        <include name="**/*.properties"/>
-        <include name="**/*.jasper"/>
-      </fileset>
-    </copy>
-
   </target>
-
-  <!-- ============================================================= -->
-  <!-- Compiles the source code                                      -->
-  <!-- ============================================================= -->
   <target name="compile" depends="prepare">
-
-    <javac srcdir="${src}"
-           destdir="${classes}"
-           debug="on"
-	   excludes="**/bak/**"
-           optimize="on"
-           target="8"
-           source="7">
-	<!-- TO DO check compilation Warning -->
-	<!-- compilerarg value="-Xlint" /> -->
+    <javac srcdir="${src}" destdir="${classes}" release="8" encoding="UTF-8"
+           includeantruntime="false" debug="true" excludes="**/bak/**,**/SQLeoMacApp.java">
       <classpath refid="compile.classpath"/>
     </javac>
-
-    <!-- convert unicode files into ASCII properties. -->      
-    <native2ascii encoding="UTF8" src="${src}" dest="${src}"
-	   includes="**/*.utf8" ext=".properties"/>
-
-    <!-- copy over the language and other properties files. -->      
+    <!-- Translations already have checked-in escaped .properties counterparts. -->
     <copy todir="${classes}">
-      <fileset dir="${src}">
-        <include name="**/*.properties"/>
-      </fileset>
+      <fileset dir="${src}" excludes="**/*.java,**/*.utf8,com/apple/**"/>
     </copy>
-    
-    
   </target>
-
-  <!-- ============================================================= -->
-  <!-- Clean up all files that are generated.                        -->
-  <!-- ============================================================= -->
-  <target name="clean">
-    <delete quiet="true" dir="${classes}"/>
-    <delete dir="${dist}" />
-    <delete file="${target}/${name}-${version}.jar"/>
-    <delete file="${target}/${name}-utils-${version}.jar"/>
-  </target>
-
-  <!-- ============================================================= -->
-  <!-- Clean and then compile the project                            -->
-  <!-- ============================================================= -->
-  <target name="rebuild">
-    <antcall target="clean"/>
-    <antcall target="compile"/>
-  </target>
-
-  <!-- ============================================================= -->
-  <!-- Create the jar file                                           -->
-  <!-- ============================================================= -->
-  <target name="jar" depends="compile">
-    <jar jarfile="${target}/${name}-${version}.jar">
-    	<manifest>
-    		<attribute name="Main-Class" value="com.sqleo.environment.Application"/>
-		<attribute name="Built-By" value="none"/>
-		<section name="Global">
-			<attribute name="Specification-Title" value="${name}"/>
-			<attribute name="Specification-Version" value="${version}"/>
-			<attribute name="Specification-Vendor" value="none"/>
-			<attribute name="Implementation-Title" value="${name}"/>
-			<attribute name="Implementation-Version" value="${version}"/> 
-			<attribute name="Implementation-Vendor" value="none"/>
-		</section>
-	</manifest>
-      <fileset dir="${classes}" excludes="com/apple/"/>
-    </jar>
-  </target>
-
-  <!-- ============================================================= -->
-  <!-- Create the dist_bin_zip                                               -->
-  <!-- ============================================================= -->
-  <target name="dist_bin_zip" depends="jar">
-    <!-- Full includes a bunch of JDBC drivers so, the user has nothing todo -->
-    <!-- It just works out of the box                                        -->
-    <zip destfile="${dist}/${name}-${version}.zip">
-      <zipfileset dir="lib" includes="*.jar" prefix="${name}-${version}/lib"/>
-      <zipfileset dir="lib" includes="*.txt" prefix="${name}-${version}/lib"/>
-      <zipfileset dir="${target}" includes="${name}-${version}.jar" fullpath="${name}-${version}/${name}.jar"/>
-      <zipfileset dir="." includes="LICENSE.txt" fullpath="${name}-${version}/LICENSE.txt"/>
-      <zipfileset dir="." includes="README.txt" fullpath="${name}-${version}/README.txt"/>
-    </zip>  
-  </target>
-  
-      
-  <!-- ============================================================= -->
-  <!-- Create the dist_src_zip                                               -->
-  <!-- ============================================================= -->
-  <target name="dist_src_zip">
-    <!-- Full includes a bunch of JDBC drivers so, the user has nothing todo -->
-    <!-- It just works out of the box                                        -->
-    <zip destfile="${dist}/${name}-${version}-src.zip">
-      <zipfileset dir="src" excludes="**/*.class" prefix="${name}-${version}-src/src"/>      
-      <zipfileset dir="lib" includes="*.jar" prefix="${name}-${version}-src/lib"/>
-      <zipfileset dir="lib" includes="*.txt" prefix="${name}-${version}-src/lib"/>
-      <zipfileset dir="." includes="build.xml" fullpath="${name}-${version}-src/build.xml"/>      
-      <zipfileset dir="." includes="LICENSE.txt" fullpath="${name}-${version}-src/LICENSE.txt"/>
-      <zipfileset dir="." includes="README.txt" fullpath="${name}-${version}-src/README.txt"/>
-    </zip>  
-  </target>
-
-  <!-- ============================================================= -->
-  <!-- Create the dist_bin_zip                                               -->
-  <!-- ============================================================= -->
-  <target name="dist_bin_tar" depends="jar">
-    <!-- Full includes a bunch of JDBC drivers so, the user has nothing todo -->
-    <!-- It just works out of the box                                        -->
-    <tar destfile="${dist}/${name}-${version}.tar">
-      <tarfileset dir="lib" includes="*.jar" prefix="${name}-${version}/lib"/>
-      <tarfileset dir="lib" includes="*.txt" prefix="${name}-${version}/lib"/>
-      <tarfileset dir="${target}" includes="${name}-${version}.jar" fullpath="${name}-${version}/${name}.jar"/>
-      <tarfileset dir="." includes="LICENSE.txt" fullpath="${name}-${version}/LICENSE.txt"/>
-      <tarfileset dir="." includes="README.txt" fullpath="${name}-${version}/README.txt"/>
-    </tar>
-    <gzip src="${dist}/${name}-${version}.tar" destfile="${dist}/${name}-${version}.tar.gz"/>
-    <delete file="${dist}/${name}-${version}.tar"/>      
-  </target>
-  
-  
-  
-  
-  <!-- ============================================================= -->
-  <!-- Create the dist                                               -->
-  <!-- ============================================================= -->
-  <target name="dist" depends="dist_bin_zip, dist_bin_tar, dist_src_zip">
-    <!-- Full includes a bunch of JDBC drivers so, the user has nothing todo -->
-    <!-- It just works out of the box                                        -->
-  </target>
-   
-  <!-- ============================================================= -->
-  <!-- Execute SQLeo                                     	     -->
-  <!-- ============================================================= -->
-  <target name="run" depends="compile">
-    <java classname="com.sqleo.environment.Application" fork="true">
-    <jvmarg value="-Xms48m"/> 
-    <jvmarg value="-Xmx512m"/> 
-    <sysproperty key="sun.swing.enableImprovedDragGesture" value="true"/>
-    <sysproperty key="com.sqleo.laf.class" value="com.sun.java.swing.plaf.windows.WindowsLookAndFeel"/>
-    
-    	<classpath>
-    			<pathelement location="${classes}"/>
-			<pathelement location="./${name}-{${version}.jar"/>
-			<fileset dir="${lib}">
-				<include name="**/*.jar"/>
-				<include name="**/*.zip"/>
-			</fileset>
-		</classpath>
-     </java>
-  </target>
-
-  <!-- ============================================================= -->
-  <!-- Creates the API documentation                                 -->
-  <!-- ============================================================= -->
-  <target name="javadocs" depends="compile">
-    <mkdir dir="${javadocs}"/>
-    <javadoc packagenames="${packages}"
-             sourcepath="${src}"
-             destdir="${javadocs}"
-             author="true"
-             version="true"
-             windowtitle="SQLeo API"
-             doctitle="SQLeo"
-             use="true"
-             bottom="Copyright &#169; All Rights Reserved."
-    />
-  </target>
-  
-
-  <property name="test.build.dir" value="${basedir}/build/test-classes"/>
-  <property name="test.src.dir" value="${basedir}/test"/>
-  <property name="test.lib.dir" value="${basedir}/test/lib"/>
-  <property name="test.res.dir" value="${basedir}/test/resources"/>
-  
-  <path id="classpath.test">
-	<fileset dir="${test.lib.dir}" includes="**/*.jar"/>
-	<pathelement location="${test.build.dir}"/>
-	<pathelement location="${test.res.dir}"/>
-  </path>
-
-  <target name="test-compile">
-	<mkdir dir="${test.build.dir}"/>
-	<copy todir="${test.build.dir}">
-      <fileset dir="${test.res.dir}" />
-    </copy>
-    <javac destdir="${test.build.dir}">
-		<src path="${src}" />
-        <exclude name="com/apple/**"/>
-		<exclude name="org/**"/>
-		<exclude name="com/sqleo/environment/SQLeoMacApp.java"/>
+  <target name="test-compile" depends="compile">
+    <mkdir dir="${test.classes}"/>
+    <javac srcdir="test" destdir="${test.classes}" release="8" encoding="UTF-8"
+           includeantruntime="false">
+      <classpath refid="test.classpath"/>
     </javac>
-    <javac srcdir="${test.src.dir}" destdir="${test.build.dir}">
-        <classpath refid="classpath.test"/>
-    </javac> 
   </target>
-  
   <target name="test" depends="test-compile">
-    <junit printsummary="on" haltonfailure="yes" fork="true">
-        <classpath>
-          <path refid="classpath.test"/>
-        </classpath>
-        <formatter type="brief" usefile="false" />
-        <batchtest>
-            <fileset dir="${test.src.dir}" />
-        </batchtest>
+    <junit printsummary="on" haltonfailure="true" fork="true">
+      <jvmarg value="-Djava.awt.headless=true"/>
+      <classpath refid="test.classpath"/>
+      <formatter type="brief" usefile="false"/>
+      <batchtest><fileset dir="test" includes="**/*Test.java" excludes="**/Abstract*"/></batchtest>
     </junit>
   </target>
-  
+  <target name="jar" depends="compile">
+    <jar destfile="${target}/${package}.jar" basedir="${classes}" excludes="com/apple/**">
+      <manifest>
+        <attribute name="Main-Class" value="com.sqleo.environment.Application"/>
+        <attribute name="Implementation-Title" value="SQLeo community fork"/>
+        <attribute name="Implementation-Version" value="${version}"/>
+        <attribute name="Class-Path" value="lib/mariadb-java-client-3.5.11.jar lib/csvjdbc-1.0-32.jar lib/javax.activation-JAF1.2.0.jar lib/jaxb-api-2.3.0.jar lib/jaxb-core-2.3.0.jar lib/jaxb-impl-2.3.0.jar"/>
+      </manifest>
+    </jar>
+  </target>
+  <target name="stage" depends="test,jar">
+    <mkdir dir="${target}/package/${package}"/>
+    <copy file="${target}/${package}.jar" tofile="${target}/package/${package}/SQLeoVQB.jar"/>
+    <copy todir="${target}/package/${package}/lib"><fileset dir="lib" includes="*.jar,*.txt"/></copy>
+    <copy todir="${target}/package/${package}">
+      <fileset dir="." includes="LICENSE.txt,README.txt,README.md,LEGGIMI.txt,CHANGELOG.md,sqleo.sh"/>
+    </copy>
+    <chmod file="${target}/package/${package}/sqleo.sh" perm="755"/>
+  </target>
+  <target name="dist" depends="stage">
+    <zip destfile="${dist}/${package}.zip" basedir="${target}/package"/>
+    <tar destfile="${dist}/${package}.tar.gz" compression="gzip">
+      <tarfileset dir="${target}/package" excludes="**/sqleo.sh"/>
+      <tarfileset dir="${target}/package" includes="**/sqleo.sh" filemode="755"/>
+    </tar>
+    <zip destfile="${dist}/${package}-src.zip">
+      <zipfileset dir="." includes="src/**,test/**,lib/*.jar,lib/*.txt,build.xml,LICENSE.txt,README.txt,README.md,LEGGIMI.txt,CHANGELOG.md,sqleo.sh,.github/**,.gitignore" prefix="${package}-src"/>
+    </zip>
+  </target>
+  <target name="clean"><delete dir="build"/><delete dir="dist"/></target>
+  <target name="run" depends="compile">
+    <mkdir dir="${target}/profile/.sqleo.config"/>
+    <java classname="com.sqleo.environment.Application" fork="true">
+      <classpath><pathelement location="${classes}"/><path refid="compile.classpath"/></classpath>
+      <sysproperty key="user.home" value="${basedir}/build/profile"/>
+    </java>
+  </target>
 </project>

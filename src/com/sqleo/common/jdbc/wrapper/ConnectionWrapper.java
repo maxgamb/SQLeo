@@ -47,6 +47,7 @@ import java.util.concurrent.Executor;
 public class ConnectionWrapper extends AbstractWrapper implements Connection {
 
 	private Connection originalConnection;
+	private DatabaseMetaData metadata;
 	
 	public boolean isWrapperFor(Class<?> iface) throws SQLException {
 		return originalConnection.isWrapperFor(iface);
@@ -109,7 +110,10 @@ public class ConnectionWrapper extends AbstractWrapper implements Connection {
 
 
 	public DatabaseMetaData getMetaData() throws SQLException {
-		return originalConnection.getMetaData();
+		if (metadata == null) {
+			metadata = DatabaseMetadataAdapter.create(originalConnection.getMetaData(), this);
+		}
+		return metadata;
 	}
 
 

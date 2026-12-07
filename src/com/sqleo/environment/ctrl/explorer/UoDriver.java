@@ -81,7 +81,7 @@ public class UoDriver
 
 		drivers[6] = new UoDriver();
 		drivers[6].name			= "MySQL";
-		drivers[6].classname	= "com.mysql.jdbc.Driver";
+		drivers[6].classname	= "com.mysql.cj.jdbc.Driver";
 		drivers[6].example		= "jdbc:mysql://<host>:<port3306>/<database>";
 
 		drivers[7] = new UoDriver();
@@ -115,9 +115,9 @@ public class UoDriver
 		drivers[12].example		= "jdbc:derby:<derbyDB>;create=true";
 
 		drivers[13] = new UoDriver();
-		drivers[13].name			= "MySQL (MariaDB Jdbc Driver)";
+		drivers[13].name			= "MariaDB / MySQL (MariaDB Connector/J)";
 		drivers[13].classname	= "org.mariadb.jdbc.Driver";
-		drivers[13].example		= "jdbc:mysql://<host>:<port3306>";
+		drivers[13].example		= "jdbc:mariadb://<host>:<port3306>/";
 
 		for(int i=0; i<drivers.length; i++)
 		{

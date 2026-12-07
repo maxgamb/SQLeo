@@ -1,0 +1,28 @@
+SQLeo community fork — versione sperimentale 2026.12.alpha1
+
+Questa è una versione indipendente basata sul lavoro originale di SQLeo.
+Include MariaDB Connector/J 3.5.11 e la correzione della selezione database.
+
+Su Ubuntu installa Java 21:
+  sudo apt update
+  sudo apt install openjdk-21-jre
+
+Estrai l'archivio. Nella cartella estratta apri il Terminale ed esegui:
+  sh sqleo.sh
+
+L'avvio usa una cartella profile separata: la vecchia installazione resta invariata.
+Crea una connessione con il driver "MariaDB / MySQL (MariaDB Connector/J)":
+  jdbc:mariadb://localhost:3306/
+Inserisci utente/password e seleziona il database dal navigatore.
+Il driver MariaDB incluso funziona anche con MySQL; non occorrono parametri speciali.
+Se il server è su un altro computer, sostituisci localhost con il suo indirizzo.
+Per consultare soltanto il database, abilita la modalità di connessione in sola lettura.
+
+È una versione alfa verificata su Ubuntu e MySQL 8.4.13. Il server MariaDB e
+l'interfaccia su altri sistemi operativi non sono ancora stati verificati.
+La cartella profile può contenere credenziali dopo l'uso: non condividerla.
+Il pacchetto distribuito non contiene credenziali o dati del database.
+
+Sorgente: https://github.com/maxgamb/SQLeo
+Progetto originale: https://github.com/legrandlegrand/SQLeo
+Licenza e attribuzioni originali conservate nei file inclusi.

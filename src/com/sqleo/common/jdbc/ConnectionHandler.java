@@ -50,6 +50,7 @@ public class ConnectionHandler
 		}
     	// Ticket #336 - read only connection
         this.connection = new ConnectionWrapper(connection);
+        connection = this.connection;
         if (readonly){
         	this.connection.addStatementInterceptor(new ReadonlySqlCommandInterceptor());
         }
@@ -60,10 +61,7 @@ public class ConnectionHandler
 			metacache.put("$maxColumnNameLength",new Integer(connection.getMetaData().getMaxColumnNameLength()));
 			metacache.put("$identifierQuoteString",connection.getMetaData().getIdentifierQuoteString());
 			
-	//		String term = connection.getMetaData().getSchemaTerm();
-	//		metacache.put("$supportsSchema", new Boolean(term!=null && term.length()>0) );
-	
-			metacache.put("$supportsSchema", new Boolean(connection.getMetaData().supportsSchemasInTableDefinitions()) );
+			metacache.put("$supportsSchema", Boolean.valueOf(connection.getMetaData().supportsSchemasInTableDefinitions()));
 		}
 		catch(Exception e)
 		{ /* do_nothing	*/ }
@@ -75,7 +73,7 @@ public class ConnectionHandler
     
 	private boolean supportsSchema()
 	{
-		return ((Boolean)metacache.get("$supportsSchema")).booleanValue();
+		return Boolean.TRUE.equals(metacache.get("$supportsSchema"));
 	}
     
 	private void loadSchemas()
@@ -85,27 +83,16 @@ public class ConnectionHandler
 		
 		try
 		{
-			// Ticket #24: for H2 supportSchema is false but getSchemas returns Schemas
-			// Ticket #186: for MySQL supportSchema is false,  getSchemas returns nothing, have to use getCatalogs()
-
-			if(this.supportsSchema())
-			{
-				ResultSet rs = connection.getMetaData().getSchemas();
-				while(rs.next())
-				{
-					String name = rs.getString(1).trim();
-					if(!schemas.contains(name)) schemas.add(name);
-				}
-				rs.close();
-// Ticket #186:			} else {
-//				ResultSet rs = connection.getMetaData().getCatalogs();
-//				while(rs.next())
-//				{
-//					String name = rs.getString(1).trim();
-//					if(!schemas.contains(name)) schemas.add(name);
-//				}
-//				rs.close();
-			}
+            if (this.supportsSchema()) {
+                try (ResultSet rs = connection.getMetaData().getSchemas()) {
+                    while (rs.next()) {
+                        String value = rs.getString(1);
+                        if (value != null && !value.trim().isEmpty() && !schemas.contains(value.trim())) {
+                            schemas.add(value.trim());
+                        }
+                    }
+                }
+            }
 		}
 		catch(Exception e)
 		{ /* do_nothing	*/ }

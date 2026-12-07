@@ -444,10 +444,7 @@ public class Application extends Appearance implements _Constants,_Version
 		cme.getControl().getNavigator().onFireAutoConnect();
 		wait.dispose();
 		
-		if(Preferences.getBoolean(DialogPreferences.CHECK_FOR_UPDATE_KEY, true)){
-			// add version link on menubar after window loading
-			Application.window.menubar.addVersionLink();
-		}
+        // Fork releases are distributed through GitHub, not the frozen upstream updater.
 		
     }
     

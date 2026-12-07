@@ -1,0 +1,21 @@
+Third-party runtime libraries
+
+MariaDB Connector/J 3.5.11 (unmodified upstream binary)
+License: GNU Lesser General Public License 2.1 or later; see MariaDB-LICENSE.txt.
+Binary: https://repo.maven.apache.org/maven2/org/mariadb/jdbc/mariadb-java-client/3.5.11/mariadb-java-client-3.5.11.jar
+Source: https://repo.maven.apache.org/maven2/org/mariadb/jdbc/mariadb-java-client/3.5.11/mariadb-java-client-3.5.11-sources.jar
+Project: https://github.com/mariadb-corporation/mariadb-connector-j/tree/3.5.11
+SHA-256: 42604178b9e57ec08ee0035079961516f086e455d0141f0b22c6eff29fb2fff4
+
+CsvJdbc 1.0-32 (unmodified existing SQLeo distribution binary)
+License: GNU Lesser General Public License; see CsvJdbc-LICENSE.txt.
+Source/project: https://sourceforge.net/projects/csvjdbc/files/CsvJdbc/1.0-32/
+
+The JAXB API 2.3.0, JAXB core 2.3.0, JAXB implementation 2.3.0 and Java
+Activation 1.2.0 jars are inherited unchanged from the upstream repository.
+Their embedded license notices and source coordinates remain in each jar.
+Projects: https://github.com/javaee/jaxb-v2 and https://github.com/javaee/activation
+
+JUnit 4.12 and Hamcrest 1.3 are inherited test-only dependencies in test/lib.
+They are included with the source distribution but not the binary runtime package.
+Original SQLeo/SQLeonardo licenses and copyright notices are retained.

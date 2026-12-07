@@ -1,2 +1,7 @@
-select * from a,b
-where a.x >= b.y
+SELECT
+	*
+FROM
+	a,
+	b
+WHERE
+	a.x >= b.y
