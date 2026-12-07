@@ -47,6 +47,11 @@
       <batchtest><fileset dir="test" includes="**/*Test.java" excludes="**/Abstract*"/></batchtest>
     </junit>
   </target>
+  <target name="integration-test" depends="test-compile">
+    <exec executable="python3" failonerror="true">
+      <arg value="test/integration/run-mariadb.py"/>
+    </exec>
+  </target>
   <target name="jar" depends="compile">
     <jar destfile="${target}/${package}.jar" basedir="${classes}" excludes="com/apple/**">
       <manifest>

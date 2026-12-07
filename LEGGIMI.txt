@@ -18,8 +18,8 @@ Il driver MariaDB incluso funziona anche con MySQL; non occorrono parametri spec
 Se il server è su un altro computer, sostituisci localhost con il suo indirizzo.
 Per consultare soltanto il database, abilita la modalità di connessione in sola lettura.
 
-È una versione alfa verificata su Ubuntu e MySQL 8.4.13. Il server MariaDB e
-l'interfaccia su altri sistemi operativi non sono ancora stati verificati.
+È una versione alfa verificata su Ubuntu, MySQL 8.4.13 e MariaDB 11.4.14.
+L'interfaccia su altri sistemi operativi non è ancora stata verificata.
 La cartella profile può contenere credenziali dopo l'uso: non condividerla.
 Il pacchetto distribuito non contiene credenziali o dati del database.
 

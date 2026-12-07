@@ -13,4 +13,4 @@ First community fork build from `legrandlegrand/SQLeo` commit `2addf95`.
 - Add an isolated-profile Ubuntu launcher; preserve upstream license and attribution.
 - Disable startup calls to the frozen upstream update/analytics endpoint.
 
-Validated on MySQL 8.4.13 with MariaDB 3.5.11/2.7.15 and MySQL Connector/J 9.1.0. This is an alpha build; live MariaDB server and non-Ubuntu GUI validation remain outstanding.
+Validated on MySQL 8.4.13 with MariaDB 3.5.11/2.7.15 and MySQL Connector/J 9.1.0. Also validated on an isolated MariaDB 11.4.14 server with the bundled driver in both catalog/schema modes, including a GUI test with same-named tables. A repeatable opt-in Docker integration target is included. This remains an alpha build; non-Ubuntu GUI validation is outstanding.

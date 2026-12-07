@@ -56,6 +56,16 @@ Binary ZIP/TAR.GZ packages and a source ZIP are written to `dist/`. Dependencies
 
 The 15 new JDBC regression tests cover catalog and schema modes, selected-database filtering, same-named tables, primary/foreign keys, cross-database references, indexes, schema patterns, unsupported APIs, SQLState propagation, and SQLeo's own `ConnectionHandler`/`TableMetaData` integration. The existing parser test covers four SQL fixtures; its stale fourth expected-format fixture was updated without changing parser code.
 
+## Optional disposable MariaDB integration test
+
+With Docker and Python 3 available:
+
+```sh
+ant integration-test
+```
+
+This explicit opt-in target pulls the official MariaDB 11.4 image pinned by digest, starts a new container with a temporary in-memory data directory and a random port bound only to `127.0.0.1`, creates synthetic fixtures, then runs the bundled driver checks in catalog and schema modes. SQLeo connects using a generated account with only SELECT grants. The temporary server, data and generated credentials are removed on completion or test failure. No existing SQLeo profile or host database is used. Docker's downloaded image cache remains available for subsequent tests. Startup allows up to 60 seconds; Docker must be running.
+
 ## Validation and limits
 
 Read-only integration tests on MySQL Server **8.4.13**, Java **21.0.13.1**:
@@ -70,7 +80,11 @@ Read-only integration tests on MySQL Server **8.4.13**, Java **21.0.13.1**:
 
 Each integration case checked 20 database entries and two same-named tables with 10 unique columns each, then executed SQLeo-generated `SELECT ... LIMIT 0` statements. No database rows or structures were changed. These local integration tests use private connection details and are not part of the repository or public test fixtures.
 
-A live MariaDB server has **not** been tested. Oracle, PostgreSQL and other database engines have not been integration-tested in this fork. Existing tests verify that other product metadata is passed through unchanged. The old Apple-specific `SQLeoMacApp` entry point remains in the source but is excluded from the portable build because it requires obsolete Apple APIs; use the standard `Application` entry point instead. Windows/macOS GUI behavior is not validated.
+The bundled MariaDB driver was also verified against a disposable **MariaDB Server 11.4.14**, in both default catalog and explicit schema modes, using a SELECT-only account. These checks cover separate column lists, generated SELECT statements, primary keys, local and cross-database imported/exported keys, and indexes. A GUI test connected the application, selected each database, loaded two same-named tables with 3 and 4 fields, and successfully prepared/executed the generated seven-column `SELECT ... LIMIT 0`.
+
+The MariaDB 3.5.11 driver's `getCrossReference()` returned no rows for the SELECT-only fixture account, as did the raw driver without SQLeo. The adapter preserves this visibility; imported/exported keys were verified separately. MySQL Connector/J validation above applies to the MySQL server; it is not the recommended driver for a MariaDB server.
+
+Oracle, PostgreSQL and other database engines have not been integration-tested in this fork. Existing tests verify that other product metadata is passed through unchanged. The old Apple-specific `SQLeoMacApp` entry point remains in the source but is excluded from the portable build because it requires obsolete Apple APIs; use the standard `Application` entry point instead. Windows/macOS GUI behavior is not validated.
 
 Metadata result sets in catalog mode are copied into disconnected rowsets to preserve schema identities consistently for both column names and numeric indexes. Very large metadata listings may use more memory than the native driver's streaming result sets.
 
